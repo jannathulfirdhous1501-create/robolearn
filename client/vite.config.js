@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -40,7 +40,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
-      '@robolearn/circuit-core': path.resolve(__dirname, 'src/circuit-core/dist/index.js'),
+      '@robolearn/circuit-core': path.resolve(__dirname, '../packages/circuit-core/dist/index.js'),
     },
   },
 })
+
