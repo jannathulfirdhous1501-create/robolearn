@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" width="100" height="60">
+  <defs>
+    <linearGradient id="sonicPcb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="meshGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#374151"/>
+      <stop offset="65%" stop-color="#1F2937"/>
+      <stop offset="90%" stop-color="#9CA3AF"/>
+      <stop offset="100%" stop-color="#E5E7EB"/>
+    </radialGradient>
+    <linearGradient id="canMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D1D5DB"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#9CA3AF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- PCB Base -->
+  <rect x="2" y="4" width="96" height="48" rx="6" fill="url(#sonicPcb)" stroke="#172554" stroke-width="1.2"/>
+
+  <!-- Mounting holes -->
+  <circle cx="7" cy="9" r="2" fill="#E5E7EB"/>
+  <circle cx="7" cy="9" r="1.2" fill="#0F172A"/>
+  <circle cx="93" cy="9" r="2" fill="#E5E7EB"/>
+  <circle cx="93" cy="9" r="1.2" fill="#0F172A"/>
+
+  <!-- Left Transducer Cylinder (Transmitter "T") -->
+  <circle cx="28" cy="27" r="19" fill="url(#canMetal)" stroke="#6B7280" stroke-width="1.5"/>
+  <circle cx="28" cy="27" r="16" fill="url(#meshGrad)"/>
+  <circle cx="28" cy="27" r="7" fill="#111827" opacity="0.6"/>
+  <text x="28" y="29" font-size="7" font-family="sans-serif" font-weight="900" fill="#9CA3AF" text-anchor="middle">T</text>
+
+  <!-- Right Transducer Cylinder (Receiver "R") -->
+  <circle cx="72" cy="27" r="19" fill="url(#canMetal)" stroke="#6B7280" stroke-width="1.5"/>
+  <circle cx="72" cy="27" r="16" fill="url(#meshGrad)"/>
+  <circle cx="72" cy="27" r="7" fill="#111827" opacity="0.6"/>
+  <text x="72" y="29" font-size="7" font-family="sans-serif" font-weight="900" fill="#9CA3AF" text-anchor="middle">R</text>
+
+  <!-- Center Crystal Oscillator -->
+  <rect x="47" y="23" width="6" height="10" rx="2" fill="#D1D5DB" stroke="#6B7280" stroke-width="0.5"/>
+
+  <!-- Silkscreen Label -->
+  <text x="50" y="14" font-size="5.5" font-family="sans-serif" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.5">HC-SR04</text>
+
+  <!-- 4 Pins Header at Bottom -->
+  <rect x="10" y="50" width="80" height="4" fill="#1F2937"/>
+  <g fill="#F59E0B">
+    <circle cx="15" cy="56" r="2"/>
+    <circle cx="40" cy="56" r="2"/>
+    <circle cx="65" cy="56" r="2"/>
+    <circle cx="85" cy="56" r="2"/>
+  </g>
+  <g font-size="4" font-family="monospace" fill="#FFFFFF" text-anchor="middle">
+    <text x="15" y="49">VCC</text>
+    <text x="40" y="49">TRIG</text>
+    <text x="65" y="49">ECHO</text>
+    <text x="85" y="49">GND</text>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 55" width="90" height="55">
+  <defs>
+    <linearGradient id="btPcb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+
+  <!-- PCB Base -->
+  <rect x="2" y="2" width="86" height="51" rx="4" fill="url(#btPcb)" stroke="#0F172A" stroke-width="1.2"/>
+
+  <!-- Gold Zigzag Serpentine Printed Antenna (Top Left) -->
+  <path d="M 6 6 L 24 6 L 24 10 L 10 10 L 10 14 L 24 14 L 24 18 L 10 18 L 10 22 L 24 22" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Silver RF Shield Can / Processor -->
+  <rect x="30" y="6" width="34" height="28" rx="2" fill="#9CA3AF" stroke="#6B7280" stroke-width="1"/>
+  <rect x="33" y="9" width="28" height="22" rx="1" fill="#4B5563"/>
+  <text x="47" y="19" font-size="4.5" fill="#FFFFFF" text-anchor="middle" font-family="sans-serif" font-weight="bold">CSR</text>
+  <text x="47" y="25" font-size="3.5" fill="#D1D5DB" text-anchor="middle" font-family="monospace">BC417</text>
+
+  <!-- Status Blinking LED (Red) -->
+  <circle cx="72" cy="14" r="2" fill="#EF4444"/>
+  <circle cx="72" cy="14" r="1" fill="#FCA5A5"/>
+
+  <!-- Board Silkscreen -->
+  <text x="72" y="26" font-size="6" fill="#60A5FA" font-family="sans-serif" font-weight="bold" text-anchor="middle">HC-05</text>
+  <text x="72" y="32" font-size="3" fill="#93C5FD" text-anchor="middle">Bluetooth 2.0</text>
+
+  <!-- Bottom Header Pins -->
+  <rect x="6" y="42" width="76" height="4" fill="#111827"/>
+  <g fill="#F59E0B">
+    <circle cx="10" cy="50" r="2"/>
+    <circle cx="30" cy="50" r="2"/>
+    <circle cx="50" cy="50" r="2"/>
+    <circle cx="70" cy="50" r="2"/>
+  </g>
+  <text x="10" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">VCC</text>
+  <text x="30" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">GND</text>
+  <text x="50" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">TXD</text>
+  <text x="70" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">RXD</text>
+</svg>

@@ -1,0 +1,42 @@
+{
+  "name": "robolearn",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RoboLearn interactive circuit learning simulator (monorepo)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "packages/circuit-core",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "node start-all.cjs",
+    "start": "node start-all.cjs",
+    "build:core": "npm run build -w packages/circuit-core",
+    "dev:server": "npm run build:core && npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build:core && npm run build -w server && npm run build -w client",
+    "test": "npm run build:core && npm test -w packages/circuit-core && npm test -w server && npm test -w client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "seed": "npm run build:core && npm run seed -w server",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "typecheck": "npm run build:core && tsc -p e2e && tsc --noEmit -p client && tsc --noEmit -p server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "@playwright/test": "^1.49.1",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "@types/node": "^22.10.5"
+  }
+}

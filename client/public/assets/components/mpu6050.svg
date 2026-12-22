@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 55" width="80" height="55">
+  <defs>
+    <linearGradient id="mpuPcb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- PCB Base -->
+  <rect x="2" y="2" width="76" height="51" rx="4" fill="url(#mpuPcb)" stroke="#075985" stroke-width="1.2"/>
+  <circle cx="8" cy="8" r="2.5" fill="#E5E7EB"/>
+  <circle cx="8" cy="8" r="1.2" fill="#111827"/>
+
+  <!-- Center QFN IC (MPU-6050) -->
+  <rect x="30" y="10" width="20" height="20" rx="1.5" fill="#111827" stroke="#374151" stroke-width="0.8"/>
+  <circle cx="33" cy="13" r="1" fill="#9CA3AF"/>
+  <text x="40" y="22" font-size="3" fill="#D1D5DB" text-anchor="middle" font-family="monospace">MPU-6050</text>
+  <text x="40" y="26" font-size="2.5" fill="#9CA3AF" text-anchor="middle">6-AXIS</text>
+
+  <!-- Axis Cross Vectors -->
+  <line x1="16" y1="20" x2="24" y2="20" stroke="#FFFFFF" stroke-width="1"/>
+  <polyline points="22,18 24,20 22,22" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="25" y="19" font-size="3" fill="#FFFFFF">X</text>
+
+  <line x1="20" y1="24" x2="20" y2="16" stroke="#FFFFFF" stroke-width="1"/>
+  <polyline points="18,18 20,16 22,18" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="18" y="14" font-size="3" fill="#FFFFFF">Y</text>
+
+  <!-- Board Title -->
+  <text x="58" y="16" font-size="5" fill="#FFFFFF" font-family="sans-serif" font-weight="bold">GY-521</text>
+  <circle cx="68" cy="24" r="1.5" fill="#EF4444"/>
+
+  <!-- 8 Header Pins -->
+  <g fill="#F59E0B">
+    <circle cx="10" cy="50" r="2"/>
+    <circle cx="30" cy="50" r="2"/>
+    <circle cx="50" cy="50" r="2"/>
+    <circle cx="70" cy="50" r="2"/>
+  </g>
+  <text x="10" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">VCC</text>
+  <text x="30" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">GND</text>
+  <text x="50" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">SCL</text>
+  <text x="70" y="46" font-size="3.5" fill="#FFFFFF" text-anchor="middle">SDA</text>
+</svg>

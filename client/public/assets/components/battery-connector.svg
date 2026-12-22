@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 35" width="45" height="35">
+  <!-- Black Vinyl Snap Cap -->
+  <rect x="4" y="4" width="37" height="18" rx="4" fill="#1F2937" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="12" cy="13" r="4" fill="#D1D5DB" stroke="#4B5563" stroke-width="1"/>
+  <polygon points="33,9 36,11 36,15 33,17 30,15 30,11" fill="#9CA3AF"/>
+
+  <!-- Red & Black Output Wires -->
+  <path d="M 10 22 C 10 26, 10 28, 10 33" stroke="#EF4444" stroke-width="2.5" fill="none"/>
+  <path d="M 35 22 C 35 26, 35 28, 35 33" stroke="#111827" stroke-width="2.5" fill="none"/>
+
+  <circle cx="10" cy="33" r="2" fill="#EF4444"/>
+  <circle cx="35" cy="33" r="2" fill="#111827"/>
+</svg>

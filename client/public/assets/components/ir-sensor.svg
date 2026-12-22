@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 50" width="80" height="50">
+  <defs>
+    <linearGradient id="irPcb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Green PCB -->
+  <rect x="2" y="4" width="76" height="42" rx="4" fill="url(#irPcb)" stroke="#14532D" stroke-width="1.2"/>
+  <circle cx="8" cy="9" r="2" fill="#E5E7EB"/>
+  <circle cx="8" cy="9" r="1" fill="#111827"/>
+
+  <!-- IR Transmitter LED (Deep Purple/Black) -->
+  <circle cx="24" cy="6" r="5" fill="#1E1B4B" stroke="#4338CA" stroke-width="1"/>
+  <circle cx="24" cy="5" r="2" fill="#818CF8" opacity="0.6"/>
+
+  <!-- IR Receiver Photodiode (Water Clear/White) -->
+  <circle cx="56" cy="6" r="5" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1"/>
+  <circle cx="56" cy="5" r="2" fill="#FFFFFF" opacity="0.8"/>
+
+  <!-- Blue Trimmer Potentiometer -->
+  <rect x="28" y="16" width="24" height="16" rx="2" fill="#2563EB" stroke="#1D4ED8" stroke-width="0.8"/>
+  <circle cx="40" cy="24" r="5" fill="#E5E7EB"/>
+  <line x1="37" y1="24" x2="43" y2="24" stroke="#4B5563" stroke-width="1"/>
+  <line x1="40" y1="21" x2="40" y2="27" stroke="#4B5563" stroke-width="1"/>
+
+  <!-- LM393 Comparator IC -->
+  <rect x="10" y="20" width="12" height="16" rx="1" fill="#111827"/>
+  <text x="16" y="29" font-size="3" fill="#9CA3AF" text-anchor="middle" font-family="monospace">LM393</text>
+
+  <!-- Status LEDs -->
+  <circle cx="62" cy="20" r="1.5" fill="#22C55E"/>
+  <circle cx="62" cy="28" r="1.5" fill="#EF4444"/>
+
+  <!-- Pins -->
+  <g fill="#F59E0B">
+    <circle cx="15" cy="46" r="2"/>
+    <circle cx="40" cy="46" r="2"/>
+    <circle cx="65" cy="46" r="2"/>
+  </g>
+  <text x="15" y="42" font-size="3.5" fill="#FFFFFF" text-anchor="middle">VCC</text>
+  <text x="40" y="42" font-size="3.5" fill="#FFFFFF" text-anchor="middle">OUT</text>
+  <text x="65" y="42" font-size="3.5" fill="#FFFFFF" text-anchor="middle">GND</text>
+</svg>

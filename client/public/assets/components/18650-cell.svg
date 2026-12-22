@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 140" width="50" height="140">
+  <defs>
+    <linearGradient id="cellGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="35%" stop-color="#0284C7"/>
+      <stop offset="70%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+  </defs>
+  <!-- Positive Nipple Button Top -->
+  <rect x="20" y="6" width="10" height="6" rx="1.5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8"/>
+  <!-- Cell Cylinder Body -->
+  <rect x="8" y="12" width="34" height="118" rx="4" fill="url(#cellGrad)" stroke="#0369A1" stroke-width="1.2"/>
+  <!-- Label & Markings -->
+  <text x="25" y="32" fill="#FFFFFF" font-size="8" font-weight="bold" text-anchor="middle">+</text>
+  <text x="25" y="122" fill="#FFFFFF" font-size="9" font-weight="bold" text-anchor="middle">-</text>
+  <text x="25" y="75" fill="#FFFFFF" font-size="5.5" font-family="sans-serif" font-weight="bold" text-anchor="middle" transform="rotate(-90 25 75)">3.7V Li-ion 18650</text>
+  <!-- Negative Base Plate Bottom -->
+  <rect x="10" y="130" width="30" height="4" rx="1" fill="#CBD5E1" stroke="#64748B" stroke-width="0.8"/>
+</svg>

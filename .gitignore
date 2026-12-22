@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Uploads
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Certificates
+certificates/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# Test and coverage output
+coverage/
+test-results/
+playwright-report/
+

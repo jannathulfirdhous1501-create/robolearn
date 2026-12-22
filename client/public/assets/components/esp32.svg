@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 170" width="110" height="170">
+  <defs>
+    <linearGradient id="espPcb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2024"/>
+      <stop offset="100%" stop-color="#121316"/>
+    </linearGradient>
+    <linearGradient id="metalShield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D1D5DB"/>
+      <stop offset="50%" stop-color="#9CA3AF"/>
+      <stop offset="100%" stop-color="#6B7280"/>
+    </linearGradient>
+    <linearGradient id="goldAnt" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="5" width="100" height="160" rx="6" fill="url(#espPcb)" stroke="#374151" stroke-width="1.5"/>
+  <!-- Gold PCB Antenna trace at top -->
+  <rect x="25" y="10" width="60" height="20" rx="3" fill="#18181B" stroke="url(#goldAnt)" stroke-width="1.5"/>
+  <path d="M 30 18 L 80 18 M 35 23 L 75 23 M 40 27 L 70 27" stroke="url(#goldAnt)" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Metal RF Shield -->
+  <rect x="20" y="36" width="70" height="65" rx="3" fill="url(#metalShield)" stroke="#4B5563" stroke-width="1"/>
+  <text x="55" y="62" fill="#1F2937" font-size="7.5" font-weight="bold" font-family="sans-serif" text-anchor="middle">ESP-WROOM-32</text>
+  <text x="55" y="74" fill="#374151" font-size="6" font-family="monospace" text-anchor="middle">Wi-Fi + BT + BLE</text>
+  <rect x="35" y="80" width="40" height="14" rx="2" fill="#111827" fill-opacity="0.15"/>
+  <text x="55" y="90" fill="#374151" font-size="5" font-family="monospace" text-anchor="middle">FCC ID: 2AC7Z-ESPWROOM32</text>
+  <!-- Buttons -->
+  <rect x="15" y="142" width="12" height="10" rx="2" fill="#4B5563"/>
+  <circle cx="21" cy="147" r="2.5" fill="#E5E7EB"/>
+  <text x="21" y="140" fill="#9CA3AF" font-size="5" text-anchor="middle">EN</text>
+  <rect x="83" y="142" width="12" height="10" rx="2" fill="#4B5563"/>
+  <circle cx="89" cy="147" r="2.5" fill="#E5E7EB"/>
+  <text x="89" y="140" fill="#9CA3AF" font-size="5" text-anchor="middle">BOOT</text>
+  <!-- Micro USB Port at bottom center -->
+  <rect x="42" y="152" width="26" height="16" rx="2" fill="#9CA3AF" stroke="#6B7280" stroke-width="1"/>
+  <rect x="47" y="156" width="16" height="8" rx="1" fill="#4B5563"/>
+  <!-- CP2102 chip -->
+  <rect x="46" y="112" width="18" height="18" rx="1" fill="#111827" stroke="#374151"/>
+  <!-- LED indicators -->
+  <circle cx="36" cy="116" r="2" fill="#EF4444"/>
+  <circle cx="36" cy="124" r="2" fill="#3B82F6"/>
+  <!-- Pin Header Pads Left (15 pins) -->
+  <g fill="#F59E0B" stroke="#92400E" stroke-width="0.5">
+    <circle cx="10" cy="22" r="2"/><circle cx="10" cy="31" r="2"/><circle cx="10" cy="40" r="2"/><circle cx="10" cy="49" r="2"/><circle cx="10" cy="58" r="2"/><circle cx="10" cy="67" r="2"/><circle cx="10" cy="76" r="2"/><circle cx="10" cy="85" r="2"/><circle cx="10" cy="94" r="2"/><circle cx="10" cy="103" r="2"/><circle cx="10" cy="112" r="2"/><circle cx="10" cy="121" r="2"/><circle cx="10" cy="130" r="2"/><circle cx="10" cy="139" r="2"/><circle cx="10" cy="148" r="2"/>
+  </g>
+  <!-- Pin Header Pads Right (15 pins) -->
+  <g fill="#F59E0B" stroke="#92400E" stroke-width="0.5">
+    <circle cx="100" cy="22" r="2"/><circle cx="100" cy="31" r="2"/><circle cx="100" cy="40" r="2"/><circle cx="100" cy="49" r="2"/><circle cx="100" cy="58" r="2"/><circle cx="100" cy="67" r="2"/><circle cx="100" cy="76" r="2"/><circle cx="100" cy="85" r="2"/><circle cx="100" cy="94" r="2"/><circle cx="100" cy="103" r="2"/><circle cx="100" cy="112" r="2"/><circle cx="100" cy="121" r="2"/><circle cx="100" cy="130" r="2"/><circle cx="100" cy="139" r="2"/><circle cx="100" cy="148" r="2"/>
+  </g>
+</svg>

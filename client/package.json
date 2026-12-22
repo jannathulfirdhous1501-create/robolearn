@@ -1,0 +1,47 @@
+{
+  "name": "@robolearn/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3000",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:engine": "vitest run src/circuit-core/__tests__/engine.test.ts",
+    "test:sim": "vitest run src/circuit-core/__tests__/simulation.test.ts",
+    "test:ui": "vitest run src/circuit-core/__tests__/simulator-ui.test.tsx"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@react-three/drei": "^9.117.3",
+    "@react-three/fiber": "^8.17.10",
+    "@robolearn/circuit-core": "*",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-resizable-panels": "^2.1.7",
+    "react-router-dom": "^6.28.0",
+    "three": "^0.170.0",
+    "zustand": "^5.1.0",
+    "@supabase/supabase-js": "^2.119.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.1",
+    "vitest": "^3.2.7",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^30.1.3"
+  }
+}

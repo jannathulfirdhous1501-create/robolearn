@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 55" width="70" height="55">
+  <defs>
+    <linearGradient id="servoBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mounting Ears -->
+  <rect x="4" y="22" width="62" height="10" rx="1.5" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1"/>
+  <circle cx="8" cy="27" r="2" fill="#E5E7EB"/>
+  <circle cx="8" cy="27" r="1" fill="#0F172A"/>
+  <circle cx="62" cy="27" r="2" fill="#E5E7EB"/>
+  <circle cx="62" cy="27" r="1" fill="#0F172A"/>
+
+  <!-- Servo Main Box Body -->
+  <rect x="14" y="14" width="42" height="34" rx="3" fill="url(#servoBlue)" stroke="#1D4ED8" stroke-width="1.2"/>
+
+  <!-- Top Gear Tower Cylinder -->
+  <circle cx="28" cy="14" r="8" fill="#2563EB" stroke="#1E40AF" stroke-width="1"/>
+
+  <!-- White Servo Horn (Arm) -->
+  <path d="M 28 8 L 48 4 A 4 4 0 0 1 48 12 L 28 14 Z" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1"/>
+  <circle cx="28" cy="11" r="4" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <circle cx="28" cy="11" r="1.5" fill="#4B5563"/>
+  <circle cx="44" cy="8" r="1" fill="#6B7280"/>
+
+  <!-- Brand Label -->
+  <rect x="18" y="28" width="34" height="14" rx="1" fill="#111827"/>
+  <text x="35" y="36" font-size="5" font-family="sans-serif" font-weight="900" fill="#60A5FA" text-anchor="middle">Tower Pro</text>
+  <text x="35" y="41" font-size="4" font-family="sans-serif" font-weight="bold" fill="#FBBF24" text-anchor="middle">SG90 9g</text>
+
+  <!-- 3-Pin Ribbon Cable -->
+  <g fill="#F59E0B">
+    <circle cx="15" cy="51" r="2"/>
+    <circle cx="35" cy="51" r="2"/>
+    <circle cx="55" cy="51" r="2"/>
+  </g>
+  <text x="15" y="47" font-size="3.5" fill="#F97316" text-anchor="middle">SIG</text>
+  <text x="35" y="47" font-size="3.5" fill="#EF4444" text-anchor="middle">VCC</text>
+  <text x="55" y="47" font-size="3.5" fill="#6B7280" text-anchor="middle">GND</text>
+</svg>
