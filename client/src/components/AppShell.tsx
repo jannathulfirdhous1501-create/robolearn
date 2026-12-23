@@ -54,6 +54,10 @@ export default function AppShell() {
               Dashboard
             </Link>
 
+            <Link to="/admin/students" className="hover:underline">
+              Students
+            </Link>
+
             <Link to="/admin/projects" className="hover:underline">
               Projects
             </Link>

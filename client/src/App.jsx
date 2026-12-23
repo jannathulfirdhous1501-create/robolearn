@@ -33,6 +33,7 @@ const Login = lazy(() => import('./pages/Login'));
 
 /* ---------- Lazy-loaded Admin portal pages ---------- */
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminStudentsPage = lazy(() => import('./pages/admin/StudentsAdminPage'));
 const AdminProjectsPage = lazy(() => import('./pages/admin/ProjectsPage'));
 const AdminProjectEditorPage = lazy(() => import('./pages/admin/ProjectEditorPage'));
 const AdminComponentsPage = lazy(() => import('./pages/admin/ComponentsPage'));
@@ -93,6 +94,7 @@ function AnimatedRoutes() {
             <Route element={<AppShell />}>
               <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+              <Route path="/admin/students" element={<AdminStudentsPage />} />
               <Route path="/admin/projects" element={<AdminProjectsPage />} />
               <Route path="/admin/projects/:id" element={<AdminProjectEditorPage />} />
               <Route path="/admin/projects/:id/results" element={<AdminProjectResultsPage />} />
@@ -125,7 +127,7 @@ function AppLayout() {
 
   return (
     <div
-      className={`flex flex-col min-h-screen ${
+      className={`flex flex-col min-h-screen overflow-x-hidden ${
         isAdminPath && !isAuthPath
           ? 'bg-slate-50 text-slate-900'
           : 'bg-electric-dark text-white'

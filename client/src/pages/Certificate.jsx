@@ -29,6 +29,7 @@ import Confetti from '../components/Confetti/Confetti';
 import { projects, getProjectBySlug } from '../data/projects';
 import { generateCertificateId, validateEmail } from '../utils/helpers';
 import { useProject } from '../contexts/ProjectContext';
+import { useAuth } from '../contexts/AuthContext';
 import certificateService from '../services/certificateService';
 
 const SAMPLE_STUDENT = {
@@ -51,6 +52,7 @@ export default function Certificate() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { markStageComplete } = useProject();
+  const { user } = useAuth();
 
   const project = getProjectBySlug(slug) || projects.find((p) => p.slug === slug || p.id === slug) || projects[0];
   const certificateRef = useRef(null);
@@ -66,10 +68,10 @@ export default function Certificate() {
       }
     }
     return {
-      studentName: '',
-      email: '',
-      institution: '',
-      grade: '',
+      studentName: user?.name || '',
+      email: user?.email || '',
+      institution: user?.institution || '',
+      grade: user?.yearOfStudy || '',
       projectTitle: project?.title || 'Robotics Project',
     };
   });
@@ -203,7 +205,17 @@ export default function Certificate() {
     setSaveSuccess(false);
 
     try {
-      await certificateService.saveCertificate(meta);
+      const saved = await certificateService.saveCertificate(meta);
+      if (saved?.certificate?.certificateId) {
+        const syncedMeta = {
+          ...meta,
+          certificateId: saved.certificate.certificateId,
+          generationDate: saved.certificate.generationDate || meta.generationDate,
+          generationTime: saved.certificate.generationTime || meta.generationTime,
+        };
+        setCertificateMeta(syncedMeta);
+        localStorage.setItem(`robolearn_cert_meta_${slug}`, JSON.stringify(syncedMeta));
+      }
       setSaveSuccess(true);
     } catch (err) {
       console.warn('Certificate persistence warning:', err);
@@ -699,7 +711,7 @@ export default function Certificate() {
               exit={{ opacity: 0, scale: 0.85, y: 20 }}
               className="relative w-full max-w-md bg-electric-navy/95 border border-cyan-500/40 rounded-3xl p-8 shadow-neon-cyan text-center z-10"
             >
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-400 to-cyan-500 mx-auto flex items-center justify-center text-white mb-5 shadow-neon-blue animate-bounce">
+              <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-400 to-cyan-500 mx-auto flex items-center justify-center text-white mb-5 shadow-neon-blue">
                 <Trophy size={42} />
               </div>
 
@@ -718,7 +730,7 @@ export default function Certificate() {
               {saveSuccess && (
                 <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-neon-green text-[11px] font-mono mb-6">
                   <CheckCircle size={14} className="shrink-0" />
-                  <span>Centrally Recorded in Supabase Database</span>
+                  <span>Saved to RoboLearn Database</span>
                 </div>
               )}
 

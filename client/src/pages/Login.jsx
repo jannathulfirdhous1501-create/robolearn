@@ -12,16 +12,18 @@ import {
   School,
   GraduationCap,
   Sparkles,
-  BookOpen,
-  Building2,
+  Phone,
   Shield,
   AlertCircle,
   Info,
+  ArrowLeft,
 } from 'lucide-react';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
 import { useAuth } from '../contexts/AuthContext';
 import { validateEmail } from '../utils/helpers';
+
+const PHONE_RE = /^\+?[\d\s()-]{7,20}$/;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -30,8 +32,8 @@ export default function Login() {
   const { login, register, logout, user, isAuthenticated } = useAuth();
 
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
-  const initialRole =
-    searchParams.get('role') === 'admin' && initialMode === 'login' ? 'admin' : 'student';
+  const requestedAdmin = searchParams.get('role') === 'admin';
+  const initialRole = requestedAdmin && initialMode === 'login' ? 'admin' : 'student';
 
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
   const [role, setRole] = useState(initialRole); // 'student' | 'admin'
@@ -42,12 +44,11 @@ export default function Login() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
+    institution: '',
+    yearOfStudy: '',
     password: '',
     confirmPassword: '',
-    institution: '',
-    department: '',
-    course: '',
-    yearOfStudy: '',
   });
 
   const [error, setError] = useState('');
@@ -90,9 +91,15 @@ export default function Login() {
     return '/';
   };
 
-  // If already logged in, send directly to the right destination for their role
+  // Allow a logged-in student who clicks the permanent Admin button (?role=admin)
+  // to open the Admin sign-in form and authenticate with valid admin credentials.
   if (isAuthenticated && user) {
-    return <Navigate to={getPostAuthDestination(user.role)} replace />;
+    if (user.role === 'admin') {
+      return <Navigate to={getPostAuthDestination('admin')} replace />;
+    }
+    if (!requestedAdmin) {
+      return <Navigate to={getPostAuthDestination('student')} replace />;
+    }
   }
 
   const handleModeSwitch = (nextMode) => {
@@ -156,33 +163,35 @@ export default function Login() {
     setError('');
     setNotice('');
 
-    if (!formData.name.trim() || formData.name.trim().length < 2) {
-      setError('Full name is required (at least 2 characters).');
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanPhone = formData.phone.trim();
+    const digitsOnly = cleanPhone.replace(/\D/g, '');
+    const cleanSchool = formData.institution.trim();
+    const cleanGrade = formData.yearOfStudy.trim();
+
+    if (!cleanName || cleanName.length < 2) {
+      setError('Student Name is required (at least 2 characters).');
       return;
     }
 
-    if (!formData.email.trim() || !validateEmail(formData.email.trim())) {
+    if (!cleanEmail || !validateEmail(cleanEmail)) {
       setError('Please provide a valid email address.');
       return;
     }
 
-    if (!formData.institution.trim()) {
-      setError('School or Institution name is required.');
+    if (!cleanPhone || !PHONE_RE.test(cleanPhone) || digitsOnly.length < 7 || digitsOnly.length > 15) {
+      setError('Please provide a valid phone number (7 to 15 digits).');
       return;
     }
 
-    if (!formData.department.trim()) {
-      setError('Department is required.');
+    if (!cleanSchool) {
+      setError('School Name is required.');
       return;
     }
 
-    if (!formData.course.trim()) {
-      setError('Course or Program is required.');
-      return;
-    }
-
-    if (!formData.yearOfStudy.trim()) {
-      setError('Year of study or Grade level is required.');
+    if (!cleanGrade) {
+      setError('Grade / Class is required.');
       return;
     }
 
@@ -192,20 +201,20 @@ export default function Login() {
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.');
+      setError('Password and Confirm Password do not match.');
       return;
     }
 
     setLoading(true);
     try {
       const res = await register({
-        name: formData.name.trim(),
-        email: formData.email.trim(),
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        institution: cleanSchool,
+        yearOfStudy: cleanGrade,
         password: formData.password,
-        institution: formData.institution.trim(),
-        department: formData.department.trim(),
-        course: formData.course.trim(),
-        yearOfStudy: formData.yearOfStudy.trim(),
+        confirmPassword: formData.confirmPassword,
       });
       navigate(getPostAuthDestination(res?.user?.role || 'student'), { replace: true });
     } catch (err) {
@@ -254,7 +263,7 @@ export default function Login() {
               {mode === 'register'
                 ? 'Register once to unlock all robotics projects, simulator, quizzes, and certificates.'
                 : isAdminRole
-                ? 'Sign in to manage projects, components, quizzes, certificates, and student progress.'
+                ? 'Sign in with valid admin credentials to open the Admin Dashboard.'
                 : 'Sign in once to access projects, simulator, components, quizzes, and certifications.'}
             </p>
           </div>
@@ -361,7 +370,7 @@ export default function Login() {
                     id="login-email"
                     type="email"
                     autoComplete="email"
-                    placeholder={isAdminRole ? 'admin@robolearn.local' : 'student@school.edu'}
+                    placeholder={isAdminRole ? 'Enter admin email' : 'student@school.edu'}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
@@ -420,13 +429,13 @@ export default function Login() {
             </form>
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-4">
-              {/* Full Name */}
+              {/* 1. Student Name */}
               <div>
                 <label
                   htmlFor="register-name"
                   className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
                 >
-                  Full Name *
+                  Student Name *
                 </label>
                 <div className="relative">
                   <User size={16} className="absolute left-3.5 top-3 text-gray-400" />
@@ -442,41 +451,64 @@ export default function Login() {
                 </div>
               </div>
 
-              {/* Email */}
-              <div>
-                <label
-                  htmlFor="register-email"
-                  className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
-                >
-                  Email Address *
-                </label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3.5 top-3 text-gray-400" />
-                  <input
-                    id="register-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="student@school.edu"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-
-              {/* Institution, Department, Course & Year Grid */}
+              {/* 2. Email Address & 3. Phone Number */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label
-                    htmlFor="register-institution"
+                    htmlFor="register-email"
                     className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
                   >
-                    School / Institution *
+                    Email Address *
+                  </label>
+                  <div className="relative">
+                    <Mail size={16} className="absolute left-3.5 top-3 text-gray-400" />
+                    <input
+                      id="register-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="student@school.edu"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="register-phone"
+                    className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
+                  >
+                    Phone Number *
+                  </label>
+                  <div className="relative">
+                    <Phone size={16} className="absolute left-3.5 top-3 text-gray-400" />
+                    <input
+                      id="register-phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. School Name & 5. Grade / Class */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="register-school"
+                    className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
+                  >
+                    School Name *
                   </label>
                   <div className="relative">
                     <School size={16} className="absolute left-3.5 top-3 text-gray-400" />
                     <input
-                      id="register-institution"
+                      id="register-school"
                       type="text"
                       placeholder="STEM Academy"
                       value={formData.institution}
@@ -488,57 +520,17 @@ export default function Login() {
 
                 <div>
                   <label
-                    htmlFor="register-department"
+                    htmlFor="register-grade"
                     className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
                   >
-                    Department *
-                  </label>
-                  <div className="relative">
-                    <Building2 size={16} className="absolute left-3.5 top-3 text-gray-400" />
-                    <input
-                      id="register-department"
-                      type="text"
-                      placeholder="Robotics / ECE / CSE"
-                      value={formData.department}
-                      onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                      className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="register-course"
-                    className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
-                  >
-                    Course / Program *
-                  </label>
-                  <div className="relative">
-                    <BookOpen size={16} className="absolute left-3.5 top-3 text-gray-400" />
-                    <input
-                      id="register-course"
-                      type="text"
-                      placeholder="B.Tech / High School"
-                      value={formData.course}
-                      onChange={(e) => setFormData({ ...formData, course: e.target.value })}
-                      className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="register-year"
-                    className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1"
-                  >
-                    Year / Grade Level *
+                    Grade / Class *
                   </label>
                   <div className="relative">
                     <GraduationCap size={16} className="absolute left-3.5 top-3 text-gray-400" />
                     <input
-                      id="register-year"
+                      id="register-grade"
                       type="text"
-                      placeholder="Year 1 / Grade 10"
+                      placeholder="Grade 10 / Class 10"
                       value={formData.yearOfStudy}
                       onChange={(e) => setFormData({ ...formData, yearOfStudy: e.target.value })}
                       className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
@@ -547,7 +539,7 @@ export default function Login() {
                 </div>
               </div>
 
-              {/* Password & Confirm */}
+              {/* 6. Password & 7. Confirm Password */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label
@@ -618,10 +610,10 @@ export default function Login() {
           )}
 
           {/* Footer helper toggle */}
-          <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-gray-400">
+          <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-gray-400 space-y-2">
             {mode === 'login' ? (
               role === 'student' ? (
-                <>
+                <div>
                   <span>New robotics student? </span>
                   <button
                     type="button"
@@ -630,12 +622,12 @@ export default function Login() {
                   >
                     Create Account &rarr;
                   </button>
-                </>
+                </div>
               ) : (
-                <span>Administrator access only. Students can switch to the Student role above.</span>
+                <div>Administrator access only. Students can switch to the Student role above.</div>
               )
             ) : (
-              <>
+              <div>
                 <span>Already have an account? </span>
                 <button
                   type="button"
@@ -644,7 +636,20 @@ export default function Login() {
                 >
                   Sign In &rarr;
                 </button>
-              </>
+              </div>
+            )}
+
+            {isAuthenticated && user?.role === 'student' && requestedAdmin && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => navigate('/')}
+                  className="inline-flex items-center gap-1.5 text-gray-400 hover:text-cyan-300 transition-colors"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Back to Student Home</span>
+                </button>
+              </div>
             )}
           </div>
         </GlassCard>

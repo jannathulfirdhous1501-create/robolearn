@@ -51,7 +51,7 @@ export default function ProgressTracker({
   const activeIndex = stages.findIndex((s) => s.key === activeKey);
 
   return (
-    <div className={`w-full overflow-x-auto py-4 ${className}`}>
+    <div className={`w-full overflow-x-auto overflow-y-hidden py-4 ${className}`}>
       <div className="flex items-center min-w-[720px] px-2">
         {stages.map((stage, idx) => {
           const isCompleted = completedStages.includes(stage.key);
@@ -101,9 +101,9 @@ export default function ProgressTracker({
                     />
                   )}
 
-                  {/* Pulse ring on current */}
+                  {/* Subtle static glow ring on current (avoids scrollbar jitter inside overflow-x-auto) */}
                   {isCurrent && (
-                    <span className="absolute inset-0 rounded-full border-2 border-cyan-400/30 animate-ping" />
+                    <span className="absolute -inset-1 rounded-full border border-cyan-400/35 pointer-events-none" />
                   )}
                 </motion.div>
 

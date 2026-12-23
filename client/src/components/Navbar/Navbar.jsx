@@ -10,6 +10,7 @@ import {
   BarChart3,
   LogOut,
   User,
+  Shield,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -132,7 +133,7 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* ---- Right CTA: Profile & Logout ---- */}
+        {/* ---- Right CTA: Profile, Logout & Permanent Admin Button ---- */}
         <div className="hidden lg:flex items-center gap-2.5">
           {user && (
             <>
@@ -153,6 +154,14 @@ export default function Navbar() {
               </button>
             </>
           )}
+          <Link
+            to="/login?role=admin"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-semibold text-cyan-300 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 rounded-xl border border-cyan-500/30 shadow-neon-blue transition-all"
+            title="Admin Login"
+          >
+            <Shield size={14} className="text-electric-cyan" />
+            <span>Admin</span>
+          </Link>
         </div>
 
         {/* ---- Mobile hamburger ---- */}
@@ -216,6 +225,13 @@ export default function Navbar() {
                   </button>
                 </>
               )}
+              <Link
+                to="/login?role=admin"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/20"
+              >
+                <Shield size={16} />
+                <span>Admin</span>
+              </Link>
             </div>
           </motion.div>
         )}

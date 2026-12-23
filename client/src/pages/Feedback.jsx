@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useParams, Link } from 'react-router-dom';
 import {
   MessageSquare,
-  Sparkles,
   Bot,
   ArrowRight,
-  Heart,
   Home as HomeIcon,
-  CheckCircle2,
 } from 'lucide-react';
 import ProgressTracker from '../components/ProgressTracker/ProgressTracker';
-import SectionHeading from '../components/ui/SectionHeading';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
 import StarRating from '../components/ui/StarRating';
-import Confetti from '../components/Confetti/Confetti';
 import { projects } from '../data/projects';
 import { feedbackQuestions } from '../data/feedbackQuestions';
 import feedbackService from '../services/feedbackService';
@@ -23,7 +17,6 @@ import { useProject } from '../contexts/ProjectContext';
 
 export default function Feedback() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const { markStageComplete } = useProject();
 
   const project = projects.find((p) => p.slug === slug || p.id === slug);
@@ -32,6 +25,7 @@ export default function Feedback() {
   const [ratings, setRatings] = useState({});
   const [comments, setComments] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   if (!project) return null;
@@ -47,6 +41,7 @@ export default function Feedback() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage('');
 
     // Validate that all 10 questions have ratings
     const answeredCount = Object.keys(ratings).filter((k) => ratings[k] > 0).length;
@@ -57,35 +52,65 @@ export default function Feedback() {
       return;
     }
 
-    await feedbackService.submitFeedback({
-      projectSlug: project.slug,
-      projectTitle: project.title,
-      ratings,
-      comments,
-    });
+    const responses = feedbackQuestions.map((q) => ({
+      questionId: q.id,
+      question: q.question,
+      rating: ratings[q.id],
+      comment: (comments[q.id] || '').trim(),
+    }));
 
-    markStageComplete(slug, 'feedback');
-    setIsSubmitted(true);
+    setSubmitting(true);
+    try {
+      await feedbackService.submitFeedback({
+        projectSlug: project.slug,
+        projectTitle: project.title,
+        ratings,
+        comments,
+        responses,
+      });
+
+      markStageComplete(slug, 'feedback');
+      setIsSubmitted(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not save your feedback. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-electric-dark py-8 px-4 max-w-4xl mx-auto relative">
-      <Confetti active={isSubmitted} duration={5000} />
+    <div className="min-h-screen bg-electric-dark py-8 px-4 max-w-4xl mx-auto relative overflow-x-hidden">
+      {/* Progress Tracker (Final Stage) */}
+      <ProgressTracker currentStage="feedback" />
 
-      {/* Progress Tracker (Final Stage 9) */}
-      <ProgressTracker currentStep={9} projectSlug={project.slug} />
-
-      <div className="mt-8 text-center">
-        <SectionHeading
-          title="SHARE YOUR LEARNING EXPERIENCE"
-          subtitle={`Your insights empower us to optimize the next generation of interactive STEM courses for ${project.title}.`}
-        />
+      {/* Stable Section Heading (preserves design without viewport-triggered movement) */}
+      <div className="mt-8 flex flex-col gap-3 mb-10 text-center items-center">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight">
+          <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-purple-400 bg-clip-text text-transparent">
+            SHARE YOUR LEARNING EXPERIENCE
+          </span>
+        </h2>
+        <div className="flex items-center gap-2 justify-center">
+          <span className="block w-8 h-px bg-gradient-to-r from-transparent to-cyan-500" />
+          <span className="block w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(0,212,255,0.6)]" />
+          <span className="block w-16 h-px bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500" />
+          <span className="block w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(123,47,255,0.6)]" />
+          <span className="block w-8 h-px bg-gradient-to-l from-transparent to-purple-500" />
+        </div>
+        <p className="max-w-2xl text-sm md:text-base text-gray-400 leading-relaxed">
+          Your insights empower us to optimize the next generation of interactive STEM courses for{' '}
+          {project.title}.
+        </p>
       </div>
 
       {!isSubmitted ? (
-        <form onSubmit={handleSubmit} className="my-10 space-y-6">
+        <form onSubmit={handleSubmit} className="my-8 space-y-6">
           {errorMessage && (
-            <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs text-center font-semibold">
+            <div
+              role="alert"
+              className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs text-center font-semibold"
+            >
               {errorMessage}
             </div>
           )}
@@ -94,7 +119,11 @@ export default function Feedback() {
             const currentRating = ratings[q.id] || 0;
 
             return (
-              <GlassCard key={q.id} className="p-6 transition-all hover:border-cyan-500/30">
+              <GlassCard
+                key={q.id}
+                hover={false}
+                className="p-6 transition-colors duration-200 hover:border-cyan-500/30"
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                   <div className="flex items-start gap-3">
                     <span className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-electric-cyan flex items-center justify-center font-mono font-bold text-xs flex-shrink-0">
@@ -127,22 +156,28 @@ export default function Feedback() {
           })}
 
           <div className="pt-6 flex justify-end">
-            <Button variant="primary" size="lg" className="w-full sm:w-auto shadow-neon-cyan">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              loading={submitting}
+              disabled={submitting}
+              className="w-full sm:w-auto shadow-neon-cyan"
+            >
               <MessageSquare size={18} />
-              <span>Submit Evaluation Feedback</span>
+              <span>{submitting ? 'Submitting Feedback...' : 'Submit Evaluation Feedback'}</span>
             </Button>
           </div>
         </form>
       ) : (
-        /* Thank You Celebration Popup Screen */
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="my-16"
-        >
-          <GlassCard className="p-12 text-center relative overflow-hidden border-cyan-500/50 shadow-neon-blue max-w-2xl mx-auto">
+        /* Stable Thank You Confirmation Screen (no continuous bouncing or screen shake) */
+        <div className="my-12">
+          <GlassCard
+            hover={false}
+            className="p-12 text-center relative overflow-hidden border-cyan-500/50 shadow-neon-blue max-w-2xl mx-auto"
+          >
             <div className="w-24 h-24 rounded-3xl bg-cyan-500/10 border border-cyan-400/40 mx-auto flex items-center justify-center text-electric-cyan mb-6 shadow-neon-cyan">
-              <Bot size={48} className="animate-bounce" />
+              <Bot size={48} />
             </div>
 
             <span className="px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-400/10 text-electric-cyan border border-cyan-400/30 uppercase tracking-widest inline-block mb-3">
@@ -154,7 +189,8 @@ export default function Feedback() {
             </h2>
 
             <p className="text-gray-300 text-sm leading-relaxed mb-8">
-              Your feedback helps shape the future of STEM robotics education. You have completed the entire course lifecycle for <span className="text-cyan-300 font-bold">{project.title}</span>.
+              Your feedback has been saved and helps shape the future of STEM robotics education. You have completed the entire course lifecycle for{' '}
+              <span className="text-cyan-300 font-bold">{project.title}</span>.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -172,7 +208,7 @@ export default function Feedback() {
               </Link>
             </div>
           </GlassCard>
-        </motion.div>
+        </div>
       )}
     </div>
   );

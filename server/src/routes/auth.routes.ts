@@ -21,15 +21,30 @@ if (env.NODE_ENV !== 'test') {
   );
 }
 
-const registerSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(8).max(100),
-  institution: z.string().trim().min(1).max(120),
-  department: z.string().trim().min(1).max(80),
-  course: z.string().trim().min(1).max(80),
-  yearOfStudy: z.string().trim().min(1).max(20),
-});
+const PHONE_RE = /^\+?[\d\s()-]{7,20}$/;
+
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Student name must be at least 2 characters').max(80),
+    email: z.string().trim().toLowerCase().email('Please provide a valid email address'),
+    phone: z
+      .string()
+      .trim()
+      .regex(PHONE_RE, 'Please provide a valid phone number')
+      .refine((v) => v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15, {
+        message: 'Phone number must contain between 7 and 15 digits',
+      }),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(100),
+    confirmPassword: z.string().optional(),
+    institution: z.string().trim().min(1, 'School name is required').max(120),
+    department: z.string().trim().max(80).optional().default(''),
+    course: z.string().trim().max(80).optional().default(''),
+    yearOfStudy: z.string().trim().min(1, 'Grade / Class is required').max(40),
+  })
+  .refine((d) => !d.confirmPassword || d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -41,20 +56,24 @@ const publicUser = (u: {
   _id: unknown;
   name: string;
   email: string;
+  phone?: string;
   role: string;
   institution?: string;
   department?: string;
   course?: string;
   yearOfStudy?: string;
+  createdAt?: Date;
 }) => ({
   id: String(u._id),
   name: u.name,
   email: u.email,
+  phone: u.phone ?? '',
   role: u.role,
   institution: u.institution ?? '',
   department: u.department ?? '',
   course: u.course ?? '',
   yearOfStudy: u.yearOfStudy ?? '',
+  createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : undefined,
 });
 
 // Public registration always creates a student.
@@ -69,6 +88,7 @@ router.post('/register', async (req, res) => {
   const user = await User.create({
     name: body.name,
     email: body.email,
+    phone: body.phone,
     passwordHash: await bcrypt.hash(body.password, env.BCRYPT_ROUNDS),
     role: 'student',
     institution: body.institution,
@@ -129,11 +149,19 @@ router.post('/logout', authenticate, (_req, res) => {
 });
 
 const profileSchema = z.object({
-  name: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(2).max(80),
+  phone: z
+    .string()
+    .trim()
+    .regex(PHONE_RE, 'Please provide a valid phone number')
+    .refine((v) => v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15, {
+      message: 'Phone number must contain between 7 and 15 digits',
+    })
+    .optional(),
   institution: z.string().trim().min(1).max(120),
-  department: z.string().trim().min(1).max(80),
-  course: z.string().trim().min(1).max(80),
-  yearOfStudy: z.string().trim().min(1).max(20),
+  department: z.string().trim().max(80).optional(),
+  course: z.string().trim().max(80).optional(),
+  yearOfStudy: z.string().trim().min(1).max(40),
 });
 
 // Update the authenticated user's profile.

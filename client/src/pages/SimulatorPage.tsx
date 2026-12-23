@@ -1,7 +1,18 @@
-﻿import { useEffect, useMemo } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { isPressable } from '@robolearn/circuit-core';
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Code2,
+  Image as ImageIcon,
+  MessageSquare,
+  Cpu,
+  Layers,
+} from 'lucide-react';
 import { useSimulator } from '../store/simulatorStore';
 import { useAuthStore } from '../store/authStore';
 import PinCanvas, { type CanvasPart } from '../components/PinCanvas';
@@ -14,10 +25,6 @@ import { btn, btnPrimary } from '../components/ui';
 
 const HandleV = () => (
   <PanelResizeHandle className="w-1.5 bg-slate-200 hover:bg-blue-400" />
-);
-
-const HandleH = () => (
-  <PanelResizeHandle className="h-1.5 bg-slate-200 hover:bg-blue-400" />
 );
 
 function Library() {
@@ -266,6 +273,11 @@ export default function SimulatorPage() {
   const location = useLocation();
   const idOrSlug = projectId || slug;
 
+  const [showLibrary, setShowLibrary] = useState(true);
+  const [showSidePanel, setShowSidePanel] = useState(true);
+  const [sideTab, setSideTab] = useState<'code' | 'reference' | 'assistant'>('code');
+  const [mobileTab, setMobileTab] = useState<'board' | 'library' | 'code' | 'reference' | 'assistant'>('board');
+
   const s = useSimulator();
 
   const {
@@ -336,36 +348,102 @@ export default function SimulatorPage() {
 
   const p = s.project;
 
+  const referenceView = (
+    <div className="h-full overflow-auto bg-slate-50 p-3 text-slate-900">
+      {p.referenceImage ? (
+        <ImagePreview image={p.referenceImage} className="h-full" />
+      ) : (
+        <div className="flex h-full items-center justify-center rounded border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
+          No reference diagram for this practical.
+        </div>
+      )}
+    </div>
+  );
+
+  const sidePanelContent = (
+    <div className="flex h-full min-h-0 flex-col bg-white text-slate-900">
+      <div className="flex border-b bg-slate-50 text-xs font-medium">
+        <button
+          type="button"
+          onClick={() => setSideTab('code')}
+          className={`flex flex-1 items-center justify-center gap-1.5 px-2 py-2 transition-colors ${
+            sideTab === 'code'
+              ? 'border-b-2 border-blue-600 bg-white text-blue-700'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Code2 size={14} />
+          <span>Code</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSideTab('reference')}
+          className={`flex flex-1 items-center justify-center gap-1.5 px-2 py-2 transition-colors ${
+            sideTab === 'reference'
+              ? 'border-b-2 border-blue-600 bg-white text-blue-700'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <ImageIcon size={14} />
+          <span>Diagram</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSideTab('assistant')}
+          className={`flex flex-1 items-center justify-center gap-1.5 px-2 py-2 transition-colors ${
+            sideTab === 'assistant'
+              ? 'border-b-2 border-blue-600 bg-white text-blue-700'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <MessageSquare size={14} />
+          <span>Assistant</span>
+        </button>
+      </div>
+      <div className="min-h-0 flex-1">
+        {sideTab === 'code' && <CodePanel />}
+        {sideTab === 'reference' && referenceView}
+        {sideTab === 'assistant' && <AssistantPanel />}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex h-[calc(100vh-4.5rem)] flex-col bg-slate-50 text-slate-900">
-      <div className="flex flex-wrap items-center gap-3 border-b bg-white px-3 py-2">
+    <div className="flex h-[calc(100vh-4rem)] min-h-[600px] w-full flex-col bg-slate-50 text-slate-900">
+      {/* Compact Top Bar */}
+      <div className="flex flex-wrap items-center gap-2 border-b bg-white px-3 py-1.5">
         <Link
           to={slug ? `/project/${slug}` : `/projects/${projectId}`}
-          className="text-sm text-blue-700 hover:underline"
+          className="text-sm font-medium text-blue-700 hover:underline whitespace-nowrap"
         >
-          Back to project
+          &larr; Back to project
         </Link>
 
-        <h1 className="font-semibold">{p.title}</h1>
+        <span className="text-slate-300">|</span>
+
+        <h1 className="truncate font-semibold text-sm sm:text-base">{p.title}</h1>
 
         {p.status === 'draft' && (
-          <span className="rounded bg-amber-100 px-2 text-xs text-amber-800">
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
             Draft preview
           </span>
         )}
 
         <span className="flex-1" />
 
-        <span className="text-sm" aria-label="Connection progress">
+        <span
+          className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 whitespace-nowrap"
+          aria-label="Connection progress"
+        >
           Connections {s.satisfiedCount}/{p.connectionCount}
         </span>
 
-        <span className="text-xs text-slate-500">
-          Wrong attempts {s.wrongAttempts} • Hints {s.hintsUsed}
+        <span className="hidden sm:inline text-xs text-slate-500 whitespace-nowrap">
+          Wrong {s.wrongAttempts} • Hints {s.hintsUsed}
         </span>
 
         {s.complete && (
-          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">
+          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
             Completed
           </span>
         )}
@@ -385,63 +463,100 @@ export default function SimulatorPage() {
             Take the quiz
           </Link>
         )}
+
+        {/* Desktop panel toggles for maximum workspace area */}
+        <div className="hidden lg:flex items-center gap-1 pl-1 border-l">
+          <button
+            type="button"
+            className={`${btn} !px-2 !py-1 flex items-center gap-1 text-xs`}
+            onClick={() => setShowLibrary((v) => !v)}
+            title={showLibrary ? 'Hide components library' : 'Show components library'}
+          >
+            {showLibrary ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+            <span className="hidden xl:inline">Parts</span>
+          </button>
+          <button
+            type="button"
+            className={`${btn} !px-2 !py-1 flex items-center gap-1 text-xs`}
+            onClick={() => setShowSidePanel((v) => !v)}
+            title={showSidePanel ? 'Expand circuit board' : 'Show code & tools panel'}
+          >
+            {showSidePanel ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+            <span className="hidden xl:inline">Panel</span>
+          </button>
+        </div>
       </div>
 
-      <div className="border-b bg-slate-50 px-3 py-2">
+      {/* Circuit Toolbar */}
+      <div className="border-b bg-slate-50 px-3 py-1.5 overflow-x-auto">
         <CircuitToolbar />
       </div>
 
-      <PanelGroup
-        direction="horizontal"
-        className="min-h-0 flex-1"
-      >
-        <Panel defaultSize={18} minSize={12}>
-          <Library />
-        </Panel>
+      {/* Desktop Spacious Multi-Panel Workspace */}
+      <div className="hidden lg:flex min-h-0 flex-1">
+        <PanelGroup direction="horizontal" className="min-h-0 flex-1">
+          {showLibrary && (
+            <>
+              <Panel id="parts" defaultSize={16} minSize={11} maxSize={28} order={1}>
+                <Library />
+              </Panel>
+              <HandleV />
+            </>
+          )}
 
-        <HandleV />
+          <Panel
+            id="board"
+            defaultSize={showLibrary && showSidePanel ? 56 : showLibrary || showSidePanel ? 74 : 100}
+            minSize={35}
+            order={2}
+          >
+            <Workspace />
+          </Panel>
 
-        <Panel defaultSize={50} minSize={30}>
-          <PanelGroup direction="vertical">
-            <Panel defaultSize={30} minSize={10}>
-              <div className="h-full bg-slate-50 p-2">
-                {p.referenceImage ? (
-                  <ImagePreview
-                    image={p.referenceImage}
-                    className="h-full"
-                  />
-                ) : (
-                  <p className="text-sm text-slate-500">
-                    No reference diagram for this practical.
-                  </p>
-                )}
-              </div>
-            </Panel>
+          {showSidePanel && (
+            <>
+              <HandleV />
+              <Panel id="side" defaultSize={28} minSize={18} maxSize={45} order={3}>
+                {sidePanelContent}
+              </Panel>
+            </>
+          )}
+        </PanelGroup>
+      </div>
 
-            <HandleH />
-
-            <Panel defaultSize={70} minSize={30}>
-              <Workspace />
-            </Panel>
-          </PanelGroup>
-        </Panel>
-
-        <HandleV />
-
-        <Panel defaultSize={32} minSize={20}>
-          <PanelGroup direction="vertical">
-            <Panel defaultSize={62} minSize={25}>
-              <CodePanel />
-            </Panel>
-
-            <HandleH />
-
-            <Panel defaultSize={38} minSize={15}>
-              <AssistantPanel />
-            </Panel>
-          </PanelGroup>
-        </Panel>
-      </PanelGroup>
+      {/* Tablet / Mobile Full-Width Tabbed Workspace */}
+      <div className="flex lg:hidden min-h-0 flex-1 flex-col">
+        <div className="flex border-b bg-white text-xs font-medium overflow-x-auto">
+          {[
+            { id: 'board', label: 'Board', icon: Cpu },
+            { id: 'library', label: 'Parts', icon: Layers },
+            { id: 'code', label: 'Code', icon: Code2 },
+            { id: 'reference', label: 'Diagram', icon: ImageIcon },
+            { id: 'assistant', label: 'Assistant', icon: MessageSquare },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMobileTab(id as typeof mobileTab)}
+              className={`flex flex-1 min-w-[72px] items-center justify-center gap-1 px-2 py-2.5 whitespace-nowrap ${
+                mobileTab === id
+                  ? 'border-b-2 border-blue-600 bg-blue-50/60 text-blue-700'
+                  : 'text-slate-600'
+              }`}
+            >
+              <Icon size={14} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="min-h-0 flex-1">
+          {mobileTab === 'board' && <Workspace />}
+          {mobileTab === 'library' && <Library />}
+          {mobileTab === 'code' && <CodePanel />}
+          {mobileTab === 'reference' && referenceView}
+          {mobileTab === 'assistant' && <AssistantPanel />}
+        </div>
+      </div>
     </div>
   );
 }

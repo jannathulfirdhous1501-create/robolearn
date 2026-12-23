@@ -33,12 +33,15 @@ type CertDoc = HydratedDocument<InferSchemaType<typeof certificateSchema>>;
  * determined by the stored certificate fields, so rebuild it under the same ID when it is missing.
  */
 async function ensurePdf(cert: CertDoc) {
+  if (!cert.pdfFile) {
+    throw new ApiError(404, 'PDF file is not available for this certificate record.');
+  }
   const file = path.join(certRoot, path.basename(cert.pdfFile));
   if (fs.existsSync(file)) return file;
   await generateCertificatePdf({
     certificateId: cert.certificateId, studentName: cert.studentName, institution: cert.institution,
-    course: cert.course, department: cert.department, projectTitle: cert.projectTitle,
-    score: cert.score, totalMarks: cert.totalMarks, completionDate: cert.completionDate,
+    course: cert.course || cert.grade || '', department: cert.department || '', projectTitle: cert.projectTitle,
+    score: cert.score ?? 0, totalMarks: cert.totalMarks ?? 0, completionDate: cert.completionDate,
   });
   return file;
 }
@@ -64,10 +67,92 @@ async function deliver(cert: CertDoc, to: string) {
 }
  
 const publicCert = (c: CertDoc) => ({
-  certificateId: c.certificateId, practicalId: c.practicalId, studentName: c.studentName, email: c.email,
-  institution: c.institution, course: c.course, department: c.department, projectTitle: c.projectTitle,
-  score: c.score, totalMarks: c.totalMarks, completionDate: c.completionDate,
-  emailStatus: c.emailStatus, emailRecipient: c.emailRecipient, emailSentAt: c.emailSentAt, emailError: c.emailError,
+  certificateId: c.certificateId,
+  practicalId: c.practicalId,
+  studentName: c.studentName,
+  email: c.email,
+  institution: c.institution,
+  course: c.course ?? '',
+  department: c.department ?? '',
+  grade: c.grade ?? '',
+  projectTitle: c.projectTitle,
+  projectSlug: c.projectSlug ?? '',
+  score: c.score ?? 0,
+  totalMarks: c.totalMarks ?? 0,
+  completionDate: c.completionDate,
+  generationDate: c.generationDate ?? '',
+  generationTime: c.generationTime ?? '',
+  pdfFile: c.pdfFile ?? '',
+  emailStatus: c.emailStatus,
+  emailRecipient: c.emailRecipient,
+  emailSentAt: c.emailSentAt,
+  emailError: c.emailError,
+  createdAt: (c as { createdAt?: Date }).createdAt,
+});
+
+const recordSchema = z.object({
+  certificateId: z.string().trim().min(3).max(80),
+  studentName: z.string().trim().min(2).max(80),
+  email: z.string().trim().toLowerCase().email(),
+  institution: z.string().trim().min(1).max(120),
+  grade: z.string().trim().min(1).max(40),
+  projectTitle: z.string().trim().min(1).max(200),
+  projectSlug: z.string().trim().min(1).max(120),
+  generationDate: z.string().trim().max(40).optional().default(''),
+  generationTime: z.string().trim().max(40).optional().default(''),
+});
+
+/** Save a generated certificate record directly to MongoDB associated with the logged-in student. */
+router.post('/record', async (req, res) => {
+  const body = recordSchema.parse(req.body);
+  const studentId = req.user!.id;
+
+  const practical = await Practical.findOne({ slug: body.projectSlug.toLowerCase() })
+    .select('_id title slug')
+    .lean();
+
+  // Prevent duplicate certificates for the same student and project.
+  const existing = await Certificate.findOne(
+    practical
+      ? { studentId, $or: [{ practicalId: practical._id }, { projectSlug: body.projectSlug }] }
+      : { studentId, projectSlug: body.projectSlug },
+  );
+  if (existing) {
+    return res.status(200).json({ certificate: publicCert(existing), existing: true });
+  }
+
+  let cert: CertDoc;
+  try {
+    cert = await Certificate.create({
+      certificateId: body.certificateId,
+      studentId,
+      ...(practical ? { practicalId: practical._id } : {}),
+      studentName: body.studentName,
+      email: body.email,
+      institution: body.institution,
+      course: body.grade,
+      grade: body.grade,
+      projectTitle: body.projectTitle || practical?.title || body.projectSlug,
+      projectSlug: body.projectSlug,
+      completionDate: new Date(),
+      generationDate: body.generationDate,
+      generationTime: body.generationTime,
+      pdfFile: '',
+      emailStatus: 'pending',
+    });
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) {
+      const again = await Certificate.findOne(
+        practical
+          ? { studentId, $or: [{ practicalId: practical._id }, { projectSlug: body.projectSlug }] }
+          : { studentId, projectSlug: body.projectSlug },
+      );
+      if (again) return res.status(200).json({ certificate: publicCert(again), existing: true });
+    }
+    throw err;
+  }
+
+  res.status(201).json({ certificate: publicCert(cert), existing: false });
 });
  
 const createSchema = z.object({

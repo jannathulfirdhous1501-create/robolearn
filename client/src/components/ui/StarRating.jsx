@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 
 /**
  * StarRating — interactive 5-star rating with hover preview.
- *
- * Props:
- *  - value       : currently selected rating (0–5)
- *  - onChange     : callback(newValue)
- *  - readOnly     : disable interaction (default false)
- *  - size         : icon pixel size (default 24)
- *  - className    : extra wrapper classes
+ * Uses smooth CSS transitions instead of spring scaling to prevent layout jitter.
  */
 export default function StarRating({
   value = 0,
@@ -31,26 +24,26 @@ export default function StarRating({
       {[1, 2, 3, 4, 5].map((star) => {
         const filled = star <= displayValue;
         return (
-          <motion.button
+          <button
             key={star}
             type="button"
             disabled={readOnly}
-            className={`focus:outline-none ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
+            aria-label={`Rate ${star} out of 5 stars`}
+            className={`p-0.5 focus:outline-none transition-transform duration-150 ${
+              readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110 active:scale-95'
+            }`}
             onMouseEnter={() => !readOnly && setHovered(star)}
             onClick={() => !readOnly && onChange && onChange(star)}
-            whileHover={readOnly ? {} : { scale: 1.3 }}
-            whileTap={readOnly ? {} : { scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
           >
             <Star
               size={size}
-              className={`transition-colors duration-200 ${
+              className={`transition-colors duration-150 ${
                 filled
-                  ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]'
+                  ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.5)]'
                   : 'fill-transparent text-gray-600'
               }`}
             />
-          </motion.button>
+          </button>
         );
       })}
     </div>

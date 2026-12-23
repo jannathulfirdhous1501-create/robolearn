@@ -1,17 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Award,
   BookOpen,
-  CheckCircle,
-  Clock,
-  Cpu,
   GraduationCap,
   Sparkles,
   ArrowRight,
   School,
-  User,
+  Mail,
+  Phone,
+  Calendar,
 } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import GlassCard from '../components/ui/GlassCard';
@@ -20,65 +18,139 @@ import ProgressBar from '../components/ui/ProgressBar';
 import { projects } from '../data/projects';
 import { useAuth } from '../contexts/AuthContext';
 import { useProject } from '../contexts/ProjectContext';
+import certificateService from '../services/certificateService';
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { projectProgress, getProgressPercentage } = useProject();
 
-  const certificates = JSON.parse(localStorage.getItem('robolearn_certificates') || '[]');
-  const savedScores = JSON.parse(localStorage.getItem('robolearn_quiz_scores') || '{}');
+  const [certificates, setCertificates] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('robolearn_certificates') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    let active = true;
+    certificateService
+      .getCertificates()
+      .then((list) => {
+        if (active && Array.isArray(list)) {
+          setCertificates(list);
+        }
+      })
+      .catch(() => {
+        // Keep cached certificates if backend is temporarily unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const displayName = user?.name || 'Explorer Student';
-  const displayInstitution = user?.institution || 'Robotics STEM Academy';
-  const displayGrade = user?.yearOfStudy || user?.grade || 'Grade 10';
+  const displayEmail = user?.email || 'Not provided';
+  const displayPhone = user?.phone || 'Not provided';
+  const displayInstitution = user?.institution || 'Not provided';
+  const displayGrade = user?.yearOfStudy || user?.grade || 'Not provided';
+  const registrationDate = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString()
+    : null;
 
   return (
     <div className="min-h-screen bg-electric-dark py-12 px-4 max-w-7xl mx-auto">
       <SectionHeading
-        title="MY LEARNING DASHBOARD"
-        subtitle="Track your hands-on robotics milestones, circuit simulations, assessments, and earned certificates."
+        title="MY ACCOUNT & LEARNING DASHBOARD"
+        subtitle="View your saved student profile and track robotics milestones, simulations, assessments, and earned certificates."
       />
 
       {/* Top Profile Summary Card */}
-      <div className="my-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-electric-navy via-[#10173D] to-electric-navy border border-white/10 shadow-glass flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-display font-black text-2xl text-white shadow-neon-blue">
-            {displayName.charAt(0)}
-          </div>
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h2 className="font-display font-bold text-2xl text-white">{displayName}</h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/20 text-electric-cyan border border-cyan-400/30">
-                ACTIVE MAKER
-              </span>
+      <div className="my-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-electric-navy via-[#10173D] to-electric-navy border border-white/10 shadow-glass space-y-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-display font-black text-2xl text-white shadow-neon-blue">
+              {displayName.charAt(0).toUpperCase()}
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 font-mono">
-              <span className="flex items-center gap-1">
-                <School size={14} className="text-cyan-400" />
-                {displayInstitution}
-              </span>
-              <span className="flex items-center gap-1">
-                <GraduationCap size={14} className="text-purple-400" />
-                {displayGrade}
-              </span>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <h2 className="font-display font-bold text-2xl text-white">{displayName}</h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/20 text-electric-cyan border border-cyan-400/30">
+                  STUDENT ACCOUNT
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 font-mono">
+                <span className="flex items-center gap-1">
+                  <School size={14} className="text-cyan-400" />
+                  {displayInstitution}
+                </span>
+                <span className="flex items-center gap-1">
+                  <GraduationCap size={14} className="text-purple-400" />
+                  {displayGrade}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Stats Badges */}
+          <div className="flex items-center gap-4 w-full md:w-auto justify-around md:justify-end border-t md:border-t-0 pt-4 md:pt-0 border-white/10">
+            <div className="text-center px-4">
+              <div className="font-display font-black text-2xl text-electric-cyan">
+                {certificates.length}
+              </div>
+              <div className="text-[10px] text-gray-400 font-mono">CERTIFICATES</div>
+            </div>
+            <div className="w-[1px] h-8 bg-white/10" />
+            <div className="text-center px-4">
+              <div className="font-display font-black text-2xl text-neon-green">
+                {Object.keys(projectProgress).length}
+              </div>
+              <div className="text-[10px] text-gray-400 font-mono">IN PROGRESS</div>
             </div>
           </div>
         </div>
 
-        {/* Quick Stats Badges */}
-        <div className="flex items-center gap-4 w-full md:w-auto justify-around md:justify-end border-t md:border-t-0 pt-4 md:pt-0 border-white/10">
-          <div className="text-center px-4">
-            <div className="font-display font-black text-2xl text-electric-cyan">
-              {certificates.length}
+        {/* Saved Student Account Details Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-5 border-t border-white/10 text-xs">
+          <div className="p-3 rounded-xl bg-black/30 border border-white/5">
+            <div className="text-[10px] font-mono uppercase text-gray-400 mb-1 flex items-center gap-1.5">
+              <Mail size={12} className="text-cyan-400" />
+              <span>Email Address</span>
             </div>
-            <div className="text-[10px] text-gray-400 font-mono">CERTIFICATES</div>
+            <div className="text-white font-medium truncate" title={displayEmail}>
+              {displayEmail}
+            </div>
           </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div className="text-center px-4">
-            <div className="font-display font-black text-2xl text-neon-green">
-              {Object.keys(projectProgress).length}
+          <div className="p-3 rounded-xl bg-black/30 border border-white/5">
+            <div className="text-[10px] font-mono uppercase text-gray-400 mb-1 flex items-center gap-1.5">
+              <Phone size={12} className="text-cyan-400" />
+              <span>Phone Number</span>
             </div>
-            <div className="text-[10px] text-gray-400 font-mono">IN PROGRESS</div>
+            <div className="text-white font-medium">{displayPhone}</div>
+          </div>
+          <div className="p-3 rounded-xl bg-black/30 border border-white/5">
+            <div className="text-[10px] font-mono uppercase text-gray-400 mb-1 flex items-center gap-1.5">
+              <School size={12} className="text-cyan-400" />
+              <span>School Name</span>
+            </div>
+            <div className="text-white font-medium truncate" title={displayInstitution}>
+              {displayInstitution}
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-black/30 border border-white/5">
+            <div className="text-[10px] font-mono uppercase text-gray-400 mb-1 flex items-center gap-1.5">
+              <GraduationCap size={12} className="text-cyan-400" />
+              <span>Grade / Class</span>
+            </div>
+            <div className="text-white font-medium flex items-center justify-between gap-2">
+              <span>{displayGrade}</span>
+              {registrationDate && (
+                <span className="text-[10px] text-gray-400 font-mono flex items-center gap-1">
+                  <Calendar size={11} />
+                  {registrationDate}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -171,7 +243,7 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {certificates.map((cert) => (
                   <div
-                    key={cert.id}
+                    key={cert.certificateId || cert.id}
                     className="p-3.5 rounded-xl bg-white/5 border border-white/5 hover:border-cyan-400/30 transition-all flex items-center justify-between"
                   >
                     <div>
@@ -179,14 +251,16 @@ export default function Dashboard() {
                         {cert.projectTitle}
                       </div>
                       <div className="text-[10px] text-gray-400 font-mono">
-                        {cert.date} &bull; {cert.id}
+                        {cert.generationDate || cert.date || '-'} &bull; {cert.certificateId || cert.id}
                       </div>
                     </div>
-                    <Link to={`/project/${cert.projectSlug}/certificate`}>
-                      <button className="p-1.5 rounded-lg bg-cyan-500/10 text-electric-cyan hover:bg-cyan-500/20 text-xs font-semibold transition-colors">
-                        View
-                      </button>
-                    </Link>
+                    {cert.projectSlug && (
+                      <Link to={`/project/${cert.projectSlug}/certificate`}>
+                        <button className="p-1.5 rounded-lg bg-cyan-500/10 text-electric-cyan hover:bg-cyan-500/20 text-xs font-semibold transition-colors">
+                          View
+                        </button>
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>

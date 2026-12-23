@@ -4,11 +4,13 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   role: 'student' | 'admin';
   institution?: string;
   department?: string;
   course?: string;
   yearOfStudy?: string;
+  createdAt?: string;
 }
 
 export function isValidToken(token: string | null | undefined): token is string {
